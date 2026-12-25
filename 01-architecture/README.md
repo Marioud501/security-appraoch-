@@ -13,6 +13,7 @@ flowchart TB
     subgraph Cluster["Kubernetes cluster — private API endpoint"]
       subgraph Edge["edge namespace"]
         GW["Ingress / API gateway"]
+        UI["Web GUI (client portal)"]
       end
       subgraph Crit["fintech-core — critical zone, dedicated nodes"]
         Core["transaction & digital wallet engine<br/>(signing · transfers · wallet creation)"]
@@ -28,7 +29,9 @@ flowchart TB
     KMS["KMS / HSM & Secret manager<br/>(signing keys · credentials · API keys)"]
     Reg["Private registry"]
   end
-  Partner["Partner companies"] -->|TLS| GW
+  Partner["Clients (Web GUI / API)"] -->|TLS| GW
+  GW -->|TLS| UI
+  UI -->|TLS| Core
   GW -->|TLS| Core
   Core -->|TLS| Int
   Int -->|HTTPS 443| Ext["External financial networks<br/>& settlement providers"]

@@ -4,8 +4,10 @@
 
 ```mermaid
 flowchart LR
-  Partner["Partner company"] -->|TLS| Edge["Ingress / API gateway"]
-  Edge --> Core["fintech-core (wallets & transactions)"]
+  Partner["Client (Web GUI / API)"] -->|TLS| Edge["Ingress / API gateway"]
+  Edge --> UI["Web GUI (portal)"]
+  UI -->|TLS| Core["fintech-core (wallets & transactions)"]
+  Edge -->|TLS| Core
   Core --> Int["integrations (network connector)"]
   Int --> Ext["External financial networks"]
   Core --> DB[("Database")]

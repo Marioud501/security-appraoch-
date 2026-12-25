@@ -1,7 +1,7 @@
 # Kubernetes Security Approach (FinTech SaaS)
 
 A practical, step-by-step guide to securing Kubernetes for a **B2B FinTech SaaS platform** where
-companies integrate via API, create digital wallets, and execute transactions — written so that
+clients integrate via **web GUI and API**, create digital wallets, and execute transactions — written so that
 **anyone** (developer, ops, manager) can follow it, not only security specialists.
 
 > **New here?** Find your role below, or follow the [Quick start](#quick-start-in-6-steps).
