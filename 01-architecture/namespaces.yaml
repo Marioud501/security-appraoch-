@@ -1,4 +1,5 @@
-# Target namespaces with zone, owner and standards labels.
+# Target namespaces with zone, owner and security labels for a B2B FinTech SaaS
+# (digital wallet creation, transaction execution, and partner network integrations).
 # Pod Security starts in warn/audit only; phase 1 turns on enforce.
 apiVersion: v1
 kind: Namespace
@@ -8,19 +9,32 @@ metadata:
     zone: edge
     purpose: edge
     owner: platform-team
-    compliance.example.com/pci-dss: connected
+    compliance.example.com/tier: connected
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: payments
+  name: fintech-core
   labels:
-    zone: cde
-    owner: payments-team
-    data-classification: cardholder
-    compliance.example.com/pci-dss: in-scope
+    zone: critical
+    owner: fintech-platform-team
+    data-classification: keys-and-signing
+    compliance.example.com/tier: critical
+    compliance.example.com/cis: level-1
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: integrations
+  labels:
+    zone: connected
+    owner: integrations-team
+    data-classification: confidential
+    compliance.example.com/tier: connected
     compliance.example.com/cis: level-1
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted
@@ -32,7 +46,8 @@ metadata:
   labels:
     zone: internal
     owner: data-team
-    compliance.example.com/pci-dss: out-of-scope
+    data-classification: internal
+    compliance.example.com/tier: internal
     compliance.example.com/cis: level-1
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted

@@ -4,12 +4,12 @@
 
 ```mermaid
 flowchart LR
-  User["Customer"] -->|TLS| Edge["Ingress / gateway"]
-  Edge --> Pay["payments (CDE?)"]
-  Pay --> PSP["Payment provider / tokeniser"]
-  Pay --> DB[("Database")]
-  Pay --> Logs["Logs / traces"]
-  Wallet["wallet"] --> Pay
+  Partner["Partner company"] -->|TLS| Edge["Ingress / API gateway"]
+  Edge --> Core["fintech-core (wallets & transactions)"]
+  Core --> Int["integrations (network connector)"]
+  Int --> Ext["External financial networks"]
+  Core --> DB[("Database")]
+  Core --> Logs["Logs / traces"]
 ```
 
 Edit the diagram to match reality.
