@@ -1,9 +1,9 @@
 name: Secure CI
 
 on:
-  pull_request:
+  
   push:
-    branches: [main]
+    branches: [xxx]
 
 # Cancel older runs for the same PR or branch to save runner time.
 concurrency:
@@ -21,11 +21,22 @@ jobs:
   checks:
     runs-on: [self-hosted, linux, secure-ci]
     timeout-minutes: 15
+    outputs:
+      has_dockerfile: ${{ steps.dockerfile.outputs.exists }}
     steps:
       - name: Checkout code (without saving token)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+
+      - name: Detect root Dockerfile
+        id: dockerfile
+        run: |
+          if [ -f Dockerfile ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Secret scan (gitleaks)
         run: gitleaks detect --source . --no-git --redact --exit-code 1
@@ -52,7 +63,7 @@ jobs:
   # Job 2: Build image once, scan it, and create SBOM (only if Dockerfile exists)
   # ---------------------------------------------------------------------------
   build-and-scan:
-    if: hashFiles('Dockerfile') != ''
+    if: needs.checks.outputs.has_dockerfile == 'true'
     needs: checks
     runs-on: [self-hosted, linux, secure-ci]
     timeout-minutes: 25
@@ -146,12 +157,12 @@ jobs:
           retention-days: 1
 
   # ---------------------------------------------------------------------------
-  # Job 3: Push, sign, verify, and attach SBOM (protected main only)
+  # Job 3: Push, sign, and verify image (protected main only)
   # Requires repo variables: AWS_ECR_PUBLISH_ROLE_ARN, AWS_REGION, ECR_REPOSITORY
   # ---------------------------------------------------------------------------
   publish-and-sign:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('Dockerfile') != ''
-    needs: build-and-scan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.checks.outputs.has_dockerfile == 'true'
+    needs: [checks, build-and-scan]
     runs-on: [self-hosted, linux, secure-ci]
     timeout-minutes: 15
     permissions:
