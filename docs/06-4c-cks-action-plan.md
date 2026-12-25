@@ -25,12 +25,12 @@ flowchart LR
 
 | Step | What to do | Plain meaning | Open & apply | Done when |
 |---|---|---|---|---|
-| 1.1 | Enable SSO + MFA; delete shared/old keys | Everyone logs in with their own account + 2FA | [Open cloud-and-nodes.md#11](../02-phase-1-foundation/cloud-and-nodes.md#11-sso-mfa--remove-static-keys) | Old/shared keys deleted |
-| 1.2 | Make Kubernetes API private (or IP-allowlisted) | Strangers on the internet can't hit the cluster API | [Open cloud-and-nodes.md#12](../02-phase-1-foundation/cloud-and-nodes.md#12-restrict-kubernetes-api-endpoint) | Public access is off |
-| 1.3 | Turn on KMS encryption & cloud audit logs | Stored data is scrambled; cloud actions are recorded | [Open cloud-and-nodes.md#13](../02-phase-1-foundation/cloud-and-nodes.md#13-kms-encryption-at-rest--cloud-audit-logs) · [encryption.md](../examples/kubernetes/encryption.md) | Settings saved as proof |
-| 1.4 | Give each app its own cloud role (workload identity) | An app can only read *its own* cloud secrets/files | [Edit app-serviceaccount.yaml](../02-phase-1-foundation/manifests/app-serviceaccount.yaml) | Other secrets are denied |
-| 1.5 | Lock down firewalls & outbound traffic | Only approved apps/external URLs can connect | [Fill allowed-flows.md](../01-architecture/allowed-flows.md) | Unlisted paths blocked |
-| 1.6 | Harden worker nodes (patched OS, no SSH, IMDSv2) | Fewer ways to break into the underlying servers | [Open cloud-and-nodes.md#16](../02-phase-1-foundation/cloud-and-nodes.md#16-worker-node--host-hardening) | Nodes pass check |
+| 1.1 | Enable SSO + MFA; delete shared/old keys | Everyone logs in with their own account + 2FA | [Run cloud-and-nodes.md#11](../02-phase-1-foundation/cloud-and-nodes.md#11-sso-mfa--remove-static-access-keys) | Old/shared keys deleted |
+| 1.2 | Make Kubernetes API private (or IP-allowlisted) | Strangers on the internet can't hit the cluster API | [Run cloud-and-nodes.md#12](../02-phase-1-foundation/cloud-and-nodes.md#12-restrict-kubernetes-api-endpoint) | Public access is off |
+| 1.3 | Turn on KMS encryption & cloud audit logs | Stored data is scrambled; cloud actions are recorded | [Run cloud-and-nodes.md#13](../02-phase-1-foundation/cloud-and-nodes.md#13-kms-encryption-at-rest--control-plane-audit-logs) · [encryption.md](../examples/kubernetes/encryption.md) | Settings saved as proof |
+| 1.4 | Give each app its own cloud role (workload identity) | An app can only read *its own* cloud secrets/files | [Run cloud-and-nodes.md#14](../02-phase-1-foundation/cloud-and-nodes.md#14-workload-identity-give-each-pod-its-own-cloud-role) · [app-serviceaccount.yaml](../02-phase-1-foundation/manifests/app-serviceaccount.yaml) | Other secrets are denied |
+| 1.5 | Lock down firewalls & outbound traffic | Only approved apps/external URLs can connect | [Run cloud-and-nodes.md#15](../02-phase-1-foundation/cloud-and-nodes.md#15-lock-down-security-groups--firewall-egress) · [allowed-flows.md](../01-architecture/allowed-flows.md) | Unlisted paths blocked |
+| 1.6 | Harden worker nodes (patched OS, no SSH, IMDSv2) | Fewer ways to break into the underlying servers | [Run cloud-and-nodes.md#16](../02-phase-1-foundation/cloud-and-nodes.md#16-worker-node--host-hardening-imdsv2-hop-limit-patching) | Nodes pass check |
 
 ## 2. Cluster — Control who can access what in Kubernetes
 
