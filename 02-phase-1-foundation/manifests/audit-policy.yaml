@@ -1,0 +1,33 @@
+# Minimal Kubernetes API audit policy (Step 2.4)
+# For self-managed clusters: pass --audit-policy-file=/etc/kubernetes/audit-policy.yaml
+# to kube-apiserver. For managed clusters (EKS/AKS/GKE): enable control-plane audit logs.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages:
+  - "RequestReceived"
+rules:
+  # Never log Secret data or ConfigMap bodies — log metadata only.
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps"]
+
+  # Log who execs into pods, attaches, or forwards ports.
+  - level: RequestResponse
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward"]
+
+  # Log RBAC and authorization changes.
+  - level: Request
+    resources:
+      - group: "rbac.authorization.k8s.io"
+        resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+
+  # Default: log metadata for all other API calls (omit noisy read-only watches).
+  - level: None
+    verbs: ["watch", "list"]
+    resources:
+      - group: ""
+        resources: ["events"]
+  - level: Metadata

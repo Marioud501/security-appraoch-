@@ -2,7 +2,7 @@
 
 > **Goal:** a short, reusable plan covering **Cloud → Cluster → Container → Code** in small
 > steps, mapped to **CKS (Certified Kubernetes Security Specialist)** domains so it can be
-> applied to **any Kubernetes project**.
+> applied to **any Kubernetes project**. Every step links directly to the file you run or follow.
 
 [← Back to main README](../README.md) · Details: [4C model](01-4c-security-model.md)
 
@@ -17,59 +17,59 @@ flowchart LR
 
 *CKS domains: Cluster Setup & Hardening · System Hardening*
 
-| Step | Action | Why it matters | Done when |
+| Step | Action | Execute / File | Done when |
 |---|---|---|---|
-| 1.1 | SSO + MFA for all human access; remove shared/static keys | Stops stolen passwords from owning your cloud accounts | Access list reviewed |
-| 1.2 | Restrict Kubernetes API endpoint (private or IP-allowlisted) | Blocks internet brute-force against the cluster API | Public access off |
-| 1.3 | Enable KMS encryption at rest (Secrets, volumes, backups) & cloud audit logs | Protects stored secrets and sensitive data | Config evidence saved |
-| 1.4 | Give each workload its own federated cloud role (IRSA / Pod Identity) | Stops a compromised pod from reading other services' secrets | Pod reads only its secret |
-| 1.5 | Lock down firewall/egress between clusters and external services | Limits external blast radius to required ports only | Allow/deny test passes |
-| 1.6 | Harden worker nodes (minimal patched OS, no public SSH, enforce IMDSv2 / block pod metadata access) | Cuts host attack surface & credential theft from node metadata | Node baseline verified |
+| 1.1 | SSO + MFA for all human access; remove shared/static keys | [cloud-and-nodes.md#11](../02-phase-1-foundation/cloud-and-nodes.md#11-sso-mfa--remove-static-keys) | Access list reviewed |
+| 1.2 | Restrict Kubernetes API endpoint (private or IP-allowlisted) | [cloud-and-nodes.md#12](../02-phase-1-foundation/cloud-and-nodes.md#12-restrict-kubernetes-api-endpoint) | Public access off |
+| 1.3 | Enable KMS encryption at rest (Secrets, volumes, backups) & cloud audit logs | [cloud-and-nodes.md#13](../02-phase-1-foundation/cloud-and-nodes.md#13-kms-encryption-at-rest--cloud-audit-logs) · [encryption.md](../examples/kubernetes/encryption.md) | Config evidence saved |
+| 1.4 | Give each workload its own federated cloud role (IRSA / Pod Identity) | [app-serviceaccount.yaml](../02-phase-1-foundation/manifests/app-serviceaccount.yaml) | Pod reads only its secret |
+| 1.5 | Lock down firewall/egress between clusters and external services | [allowed-flows.md](../01-architecture/allowed-flows.md) | Allow/deny test passes |
+| 1.6 | Harden worker nodes (minimal patched OS, no public SSH, IMDSv2) | [cloud-and-nodes.md#16](../02-phase-1-foundation/cloud-and-nodes.md#16-worker-node--host-hardening) | Node baseline verified |
 
 ## 2. Cluster (Kubernetes control plane & network)
 
 *CKS domains: Cluster Setup & Hardening · Cluster Hardening · Minimize Microservice Vulnerabilities*
 
-| Step | Action | Why it matters | Done when |
+| Step | Action | Execute / File | Done when |
 |---|---|---|---|
-| 2.1 | Run CIS / NSA baseline scan & keep Kubernetes / node versions patched | Finds known misconfigs and closes CVEs early | [baseline-scan.sh](../00-assessment/baseline-scan.sh) run & scheduled |
-| 2.2 | One `ServiceAccount` per app (`automountServiceAccountToken: false` when unused) | Removes unused API token inside the pod | Verified in Deployment |
-| 2.3 | Remove `cluster-admin` and `*` wildcards from app roles | Limits lateral movement inside the cluster | [rbac-review.sh](../02-phase-1-foundation/rbac-review.sh) clean |
-| 2.4 | Enable **Kubernetes API audit logging** (Secret reads, `exec`, RBAC changes) | Gives forensic trail of who did what inside the cluster | Logs reach central store |
-| 2.5 | Label namespaces with Pod Security (`warn`/`audit` first → `enforce: restricted`) | Blocks privileged/root pods automatically | Bad pod rejected |
-| 2.6 | Default-deny `NetworkPolicy` + allow only required flows, DNS, and approved egress | Blocks unexpected east-west traffic | [validate-network.sh](../06-validation/validate-network.sh) passes |
-| 2.7 | **Encryption in transit:** TLS at ingress (auto-renewed certs) & mTLS where required | Protects data moving on the wire | Valid HTTPS verified |
-| 2.8 | Move API keys/tokens **out of `.env` files** into Secret Manager / ESO mounted read-only | Env vars don't rotate live and can leak in logs/dumps | Rotation test passes |
-| 2.9 | Turn on Kyverno in `Audit` → fix violations → `Enforce` (with expiring exceptions) | Enforces policy as code on every deploy | `kubectl get policyreport -A` clean |
+| 2.1 | Run CIS / NSA baseline scan & keep Kubernetes / node versions patched | [baseline-scan.sh](../00-assessment/baseline-scan.sh) · [scheduled-scan-cronjob.yaml](../07-operations/scheduled-scan-cronjob.yaml) | Scan run & scheduled |
+| 2.2 | One `ServiceAccount` per app (`automountServiceAccountToken: false` when unused) | [app-serviceaccount.yaml](../02-phase-1-foundation/manifests/app-serviceaccount.yaml) | Verified in Deployment |
+| 2.3 | Remove `cluster-admin` and `*` wildcards from app roles | [rbac-review.sh](../02-phase-1-foundation/rbac-review.sh) · [rbac-config-reader.yaml](../examples/kubernetes/rbac-config-reader.yaml) | Review clean |
+| 2.4 | Enable **Kubernetes API audit logging** (Secret reads, `exec`, RBAC changes) | [audit-policy.yaml](../02-phase-1-foundation/manifests/audit-policy.yaml) | Logs reach central store |
+| 2.5 | Label namespaces with Pod Security (`warn`/`audit` first → `enforce: restricted`) | [apply-pod-security.sh](../02-phase-1-foundation/apply-pod-security.sh) · [namespaces.yaml](../01-architecture/namespaces.yaml) | Bad pod rejected |
+| 2.6 | Default-deny `NetworkPolicy` + allow only required flows, DNS, and approved egress | [default-deny.yaml](../02-phase-1-foundation/manifests/default-deny.yaml) · [validate-network.sh](../06-validation/validate-network.sh) | Network test passes |
+| 2.7 | **Encryption in transit:** TLS at ingress (auto-renewed certs) & mTLS where required | [encryption.md](../examples/kubernetes/encryption.md) | Valid HTTPS verified |
+| 2.8 | Move API keys/tokens **out of `.env` files** into Secret Manager / ESO mounted read-only | [03-secrets-management.md](03-secrets-management.md) · [secret-rotation.md](../07-operations/runbooks/secret-rotation.md) | Rotation test passes |
+| 2.9 | Turn on Kyverno in `Audit` → fix violations → `Enforce` (with expiring exceptions) | [install-kyverno.sh](../03-phase-2-advanced/install-kyverno.sh) · [enforce-policy.sh](../03-phase-2-advanced/enforce-policy.sh) | `PolicyReport` clean |
 
 ## 3. Container (Runtime & image)
 
 *CKS domains: Minimize Microservice Vulnerabilities · Monitoring, Logging & Runtime Security*
 
-| Step | Action | Why it matters | Done when |
+| Step | Action | Execute / File | Done when |
 |---|---|---|---|
-| 3.1 | Minimal base image, pinned version/digest (never `:latest`) | Fewer CVEs, repeatable builds | Policy enforces no `:latest` |
-| 3.2 | Run as non-root (`runAsNonRoot: true`, `runAsUser: 10001`) | Limits container-escape impact | Matches [secure-deployment.yaml](../examples/kubernetes/secure-deployment.yaml) |
-| 3.3 | `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault` | Removes Linux super-powers & dangerous syscalls | Passes PSS `restricted` |
-| 3.4 | Block `hostNetwork`, `hostPID`, `hostIPC`, `hostPath`, and container socket mounts | Prevents trivial container escape to the node | Enforced by PSS / Kyverno |
-| 3.5 | `readOnlyRootFilesystem: true` + small `emptyDir` for `/tmp` | Attacker cannot drop binaries on disk | Pod runs cleanly in staging |
-| 3.6 | CPU/memory `requests`/`limits` + health probes (`readiness` / `liveness`) | Prevents resource exhaustion & bad routing | Verified under load |
-| 3.7 | Optional: use `RuntimeClass` sandboxing (gVisor / Kata) for untrusted workloads | Adds extra kernel isolation | Applied where needed |
-| 3.8 | Deploy Falco on a small pool first, route alerts to an owner | Detects unexpected shells or sensitive file reads | Test alert received |
+| 3.1 | Minimal base image, pinned version/digest (never `:latest`) | [baseline-policies.yaml](../03-phase-2-advanced/policies/baseline-policies.yaml) | No `:latest` enforced |
+| 3.2 | Run as non-root (`runAsNonRoot: true`, `runAsUser: 10001`) | [secure-deployment.yaml](../examples/kubernetes/secure-deployment.yaml) | Matches template |
+| 3.3 | `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `seccompProfile: RuntimeDefault` | [secure-deployment.yaml](../examples/kubernetes/secure-deployment.yaml) · [validate-pod-security.sh](../06-validation/validate-pod-security.sh) | Passes PSS `restricted` |
+| 3.4 | Block `hostNetwork`, `hostPID`, `hostIPC`, `hostPath`, and container socket mounts | [baseline-policies.yaml](../03-phase-2-advanced/policies/baseline-policies.yaml) · [bad-pod.yaml](../06-validation/test-pods/bad-pod.yaml) | Bad pod rejected |
+| 3.5 | `readOnlyRootFilesystem: true` + small `emptyDir` for `/tmp` | [secure-deployment.yaml](../examples/kubernetes/secure-deployment.yaml) | Pod runs in staging |
+| 3.6 | CPU/memory `requests`/`limits` + health probes (`readiness` / `liveness`) | [secure-deployment.yaml](../examples/kubernetes/secure-deployment.yaml) · [ha-check.sh](../04-high-availability/ha-check.sh) | Verified under load |
+| 3.7 | Optional: use `RuntimeClass` sandboxing (gVisor / Kata) for untrusted workloads | [runtime-class-sandbox.yaml](../03-phase-2-advanced/runtime-class-sandbox.yaml) | Applied where needed |
+| 3.8 | Deploy Falco on a small pool first, route alerts to an owner | [install-falco.sh](../03-phase-2-advanced/install-falco.sh) · [falco-values.yaml](../03-phase-2-advanced/falco-values.yaml) | Test alert received |
 
 ## 4. Code, Supply Chain & Operations
 
 *CKS domains: Supply Chain Security · Monitoring, Logging & Runtime Security*
 
-| Step | Action | Why it matters | Done when |
+| Step | Action | Execute / File | Done when |
 |---|---|---|---|
-| 4.1 | Protect `main` branch + require PR review | Stops unreviewed code from reaching prod | Branch rules active |
-| 4.2 | CI checks on every PR (`gitleaks`, `Semgrep`, `Trivy`, `kubeconform`) | Catches leaked secrets, code flaws, CVEs early | [secure-ci.yml](../.github/workflows/secure-ci.yml) green |
-| 4.3 | Build image **once**, scan it, generate CycloneDX SBOM (optional Dependency-Track gate) | Know every package inside prod images | SBOM uploaded per build |
-| 4.4 | Sign image with Cosign (OIDC) & verify signature at admission (Kyverno) | Blocks untrusted or tampered images from running | Unsigned image rejected |
-| 4.5 | Keep non-secret URLs in ConfigMap / `.env` var; **never** log secrets, keys, or tokens | Stops accidental credential leaks | Code review checklist |
-| 4.6 | App checks (OWASP API Top 10): authZ, idempotency, rate limits, replay protection | Kubernetes cannot stop business-logic bugs | Covered in app tests |
-| 4.7 | Tested backups/restore, [incident response](../07-operations/runbooks/incident-response.md) runbook, and [exception register](../07-operations/exception-register.csv) | Proves you can recover fast when an alert fires | Drill & review recorded |
+| 4.1 | Protect `main` branch + require PR review | [ci-and-app-checklist.md#41](../02-phase-1-foundation/ci-and-app-checklist.md#41-branch-protection-main) | Branch rules active |
+| 4.2 | CI checks on every PR (`gitleaks`, `Semgrep`, `Trivy`, `kubeconform`) | [secure-ci.yml](../.github/workflows/secure-ci.yml) · [README](../.github/workflows/README.md) | Pipeline green |
+| 4.3 | Build image **once**, scan it, generate CycloneDX SBOM (optional Dependency-Track gate) | [secure-ci.yml](../.github/workflows/secure-ci.yml) | SBOM uploaded per build |
+| 4.4 | Sign image with Cosign (OIDC) & verify signature at admission (Kyverno) | [verify-image-signature.yaml](../03-phase-2-advanced/policies/verify-image-signature.yaml) | Unsigned image rejected |
+| 4.5 | Keep non-secret URLs in ConfigMap / `.env` var; **never** log secrets, keys, or tokens | [ci-and-app-checklist.md#45](../02-phase-1-foundation/ci-and-app-checklist.md#45-config-env-and-safe-logging) | Review checklist done |
+| 4.6 | App checks (OWASP API Top 10): authZ, idempotency, rate limits, replay protection | [ci-and-app-checklist.md#46](../02-phase-1-foundation/ci-and-app-checklist.md#46-app-security-checks-owasp-api-security-top-10) | Covered in app tests |
+| 4.7 | Tested backups/restore, incident response runbook, and exception register | [failure-drills.md](../04-high-availability/failure-drills.md) · [incident-response.md](../07-operations/runbooks/incident-response.md) · [exception-register.csv](../07-operations/exception-register.csv) | Drill & review recorded |
 
 ## Suggested 4-sprint order
 
