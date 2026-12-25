@@ -41,7 +41,8 @@ clients integrate via **web GUI and API**, create digital wallets, and execute t
 | [3. Secrets](docs/03-secrets-management.md) | Store, deliver and rotate passwords and keys |
 | [4. Kubernetes controls](docs/04-kubernetes-controls.md) | Copy hardened YAML for namespaces, RBAC, pods, network |
 | [5. CI/CD and GitOps](docs/05-ci-cd-gitops.md) | Scan, sign and deploy images safely |
-| [6. Security standards](docs/standards/README.md) | Apply CIS, PCI DSS, NSA, NIST, ISO/SOC 2 — and **assign** them in Kubernetes |
+| [6. 4C CKS action plan (Tech Lead)](docs/06-4c-cks-action-plan.md) | Short 4-sprint Cloud/Cluster/Container/Code plan aligned with CKS |
+| [7. Security standards](docs/standards/README.md) | Apply CIS, PCI DSS, NSA, NIST, ISO/SOC 2 — and **assign** them in Kubernetes |
 
 ## The whole approach on one page
 
