@@ -4,14 +4,13 @@
 
 ```mermaid
 flowchart LR
-  Partner["Client (Web GUI / API)"] -->|TLS| Edge["Ingress / API gateway"]
+  Client["Client (Web GUI)"] -->|TLS| Edge["Ingress / gateway"]
   Edge --> UI["Web GUI (portal)"]
-  UI -->|TLS| Core["fintech-core (wallets & transactions)"]
-  Edge -->|TLS| Core
-  Core --> Int["integrations (network connector)"]
-  Int --> Ext["External financial networks"]
-  Core --> DB[("Database")]
-  Core --> Logs["Logs / traces"]
+  UI -->|TLS| BE["backend-svc<br/>(wallets & transactions)"]
+  BE -->|"HTTPS 443 (URL from .env)"| Int["Integration server<br/>(separate cloud)"]
+  Int -->|HTTPS 443| Ext["External financial networks"]
+  BE --> DB[("Database")]
+  BE --> Logs["Logs / traces"]
 ```
 
 Edit the diagram to match reality.
