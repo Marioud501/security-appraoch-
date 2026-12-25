@@ -1,0 +1,80 @@
+# What this file does (weekly automated security check):
+#   1. Creates the `security-scans` namespace (enforcing Pod Security: restricted).
+#   2. Creates a dedicated `compliance-scanner` ServiceAccount.
+#   3. Grants it the built-in read-only `view` ClusterRole (cannot read Secret values).
+#   4. Runs Kubescape every Monday at 03:00 UTC to scan the cluster against NSA and CIS
+#      frameworks and print a pass/fail report to the job logs.
+#
+# Before applying: replace <tested-version> with a pinned release tag or digest.
+# Ship job logs to your access-controlled evidence/log store instead of keeping them only in pods.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: security-scans
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: compliance-scanner
+  namespace: security-scans
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: compliance-scanner-view
+subjects:
+  - kind: ServiceAccount
+    name: compliance-scanner
+    namespace: security-scans
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view          # read-only; 'view' cannot read Secret values
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: compliance-scan
+  namespace: security-scans
+spec:
+  schedule: "0 3 * * 1"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          serviceAccountName: compliance-scanner
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: kubescape
+              image: quay.io/kubescape/kubescape-cli:<tested-version>
+              args: ["scan", "framework", "nsa,cis-v1.23-t1.0.1", "--format", "pretty-printer"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 256Mi
+                limits:
+                  memory: 1Gi
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: home
+                  mountPath: /home/nonroot
+          volumes:
+            - name: tmp
+              emptyDir: {}
+            - name: home
+              emptyDir: {}

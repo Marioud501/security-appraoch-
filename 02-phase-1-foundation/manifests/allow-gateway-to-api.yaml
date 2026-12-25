@@ -1,0 +1,45 @@
+# Flow #1 from 01-architecture/allowed-flows.md: edge/gateway -> payments/transaction-api:8080
+# Needs both: ingress on the API and egress on the gateway (default-deny blocks both sides).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-gateway
+  namespace: payments
+spec:
+  podSelector:
+    matchLabels:
+      app: transaction-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              purpose: edge
+          podSelector:
+            matchLabels:
+              app: gateway
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-to-transaction-api
+  namespace: edge
+spec:
+  podSelector:
+    matchLabels:
+      app: gateway
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: payments
+          podSelector:
+            matchLabels:
+              app: transaction-api
+      ports:
+        - protocol: TCP
+          port: 8080

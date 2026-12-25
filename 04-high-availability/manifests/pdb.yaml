@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: transaction-api
+  namespace: payments
+spec:
+  minAvailable: 2          # with 3 replicas, one pod may be drained at a time
+  selector:
+    matchLabels:
+      app: transaction-api

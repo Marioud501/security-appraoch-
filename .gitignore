@@ -1,0 +1,21 @@
+# Generated assessment, scan, and validation evidence (keep in an access-controlled store)
+evidence/
+
+# Credentials, keys, and local environment files — never commit
+*.kubeconfig
+kubeconfig*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.yaml
+secrets.yml
+*-secret.yaml
+*-secret.yml
+
+# Local tooling / OS files
+.DS_Store
+*.log
+*.tmp

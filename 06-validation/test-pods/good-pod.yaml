@@ -1,0 +1,30 @@
+# Must be ACCEPTED by Pod Security restricted and baseline Kyverno policies.
+# In namespaces with registry/signature policies, replace the image with an approved signed one.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: validation-good-pod
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: good
+      image: busybox:1.36
+      command: ["sleep", "60"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          cpu: 50m
+          memory: 32Mi

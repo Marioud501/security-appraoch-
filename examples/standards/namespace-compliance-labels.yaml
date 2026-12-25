@@ -1,0 +1,43 @@
+# Assign security standards to namespaces with labels.
+# Replace example.com with your organisation's domain.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments
+  labels:
+    owner: payments-team
+    environment: production
+    data-classification: cardholder
+    compliance.example.com/pci-dss: in-scope
+    compliance.example.com/cis: level-1
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wallet
+  labels:
+    owner: wallet-team
+    environment: production
+    data-classification: confidential
+    compliance.example.com/pci-dss: connected
+    compliance.example.com/cis: level-1
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: reporting
+  labels:
+    owner: data-team
+    environment: production
+    data-classification: internal
+    compliance.example.com/pci-dss: out-of-scope
+    compliance.example.com/cis: level-1
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

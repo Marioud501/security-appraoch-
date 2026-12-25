@@ -1,0 +1,2 @@
+id,asset,four_c,standard_refs,finding,severity,owner,target_date,remediation,validation,status
+K8S-001,payments/transaction-api,Cluster,"CIS-K8s 5.1.1; PCI-DSS 7.2.2",Example: broad ClusterRoleBinding,high,<team>,<date>,Replace with namespaced Role,can-i allowed/denied tests,Open

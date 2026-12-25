@@ -1,0 +1,18 @@
+# Use: kubectl patch deploy <name> -n <ns> --patch-file topology-spread-patch.yaml
+# Prefer committing the same change to the GitOps repo.
+spec:
+  template:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: transaction-api
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: transaction-api

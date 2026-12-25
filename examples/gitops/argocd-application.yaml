@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app-example-production
+  namespace: argocd
+spec:
+  project: <restricted-argocd-project>
+  source:
+    repoURL: https://github.com/<organization>/<gitops-repository>.git
+    # Pin production to a reviewed commit or protected release tag.
+    targetRevision: <reviewed-commit-or-protected-tag>
+    path: environments/production/app-example
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: app-example
+  syncPolicy:
+    # Manual sync keeps production promotion explicit in this example.
+    syncOptions:
+      - CreateNamespace=false

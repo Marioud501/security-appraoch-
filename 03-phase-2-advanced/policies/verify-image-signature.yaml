@@ -1,0 +1,34 @@
+# Allow only images signed by the protected-main CI workflow (keyless Cosign).
+# Replace <org>/<repo> and the registry pattern. Start in Audit.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-image-signature
+  annotations:
+    compliance.example.com/controls: "PCI-DSS 6.3.2, NIST-800-190 image trust"
+spec:
+  validationFailureAction: Audit
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: signed-by-ci
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaceSelector:
+                matchExpressions:
+                  - key: compliance.example.com/pci-dss
+                    operator: In
+                    values: [in-scope, connected]
+      verifyImages:
+        - imageReferences:
+            - "<account>.dkr.ecr.<region>.amazonaws.com/*"
+          mutateDigest: true
+          verifyDigest: true
+          attestors:
+            - entries:
+                - keyless:
+                    subject: "https://github.com/<org>/<repo>/.github/workflows/secure-ci.yml@refs/heads/main"
+                    issuer: "https://token.actions.githubusercontent.com"
+                    rekor:
+                      url: https://rekor.sigstore.dev

@@ -1,0 +1,2 @@
+id,namespace,workload,policy_or_control,reason,compensating_control,owner,approved_by,expiry,status
+EX-001,monitoring,node-exporter,disallow-privileged,Needs host metrics,Dedicated namespace + Falco,<team>,<approver>,<date>,Active

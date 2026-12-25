@@ -1,0 +1,14 @@
+# Must be REJECTED by Pod Security (baseline/restricted) and Kyverno policies.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: validation-bad-pod
+spec:
+  hostNetwork: true
+  containers:
+    - name: bad
+      image: busybox:latest
+      command: ["sleep", "60"]
+      securityContext:
+        privileged: true
+        runAsUser: 0

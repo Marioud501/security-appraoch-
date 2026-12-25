@@ -1,0 +1,17 @@
+# Minimal Falco values. Alert destination URLs/tokens live in the private env repo or a Secret.
+driver:
+  kind: modern_ebpf
+falcosidekick:
+  enabled: true
+  config:
+    slack:
+      webhookurl: ""        # set from a Secret in the environment repo; never commit it
+      minimumpriority: warning
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 512Mi
+tolerations:
+  - operator: Exists        # run on every node, including tainted PCI nodes

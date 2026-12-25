@@ -1,0 +1,89 @@
+# Kyverno policies that apply only to namespaces labelled
+# compliance.example.com/pci-dss=in-scope or connected.
+# Start with Audit; switch to Enforce after violations are fixed.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: pci-approved-registry
+  annotations:
+    policies.kyverno.io/category: PCI DSS
+    compliance.example.com/controls: "PCI-DSS 6.3.2, CIS-K8s 5.5.1"
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: approved-registry-only
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaceSelector:
+                matchExpressions:
+                  - key: compliance.example.com/pci-dss
+                    operator: In
+                    values: [in-scope, connected]
+      validate:
+        message: "PCI namespaces may only use images from the approved registry."
+        pattern:
+          spec:
+            containers:
+              - image: "<account>.dkr.ecr.<region>.amazonaws.com/*"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: pci-require-resource-limits
+  annotations:
+    policies.kyverno.io/category: PCI DSS
+    compliance.example.com/controls: "PCI-DSS 2.2, CIS-K8s 5.7"
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: require-limits
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaceSelector:
+                matchExpressions:
+                  - key: compliance.example.com/pci-dss
+                    operator: In
+                    values: [in-scope, connected]
+      validate:
+        message: "CPU and memory limits are required in PCI namespaces."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  limits:
+                    memory: "?*"
+                    cpu: "?*"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: pci-require-owner-label
+  annotations:
+    policies.kyverno.io/category: PCI DSS
+    compliance.example.com/controls: "PCI-DSS 12.5.1"
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: require-owner
+      match:
+        any:
+          - resources:
+              kinds: [Namespace]
+              selector:
+                matchExpressions:
+                  - key: compliance.example.com/pci-dss
+                    operator: In
+                    values: [in-scope, connected]
+      validate:
+        message: "PCI namespaces must have an owner label."
+        pattern:
+          metadata:
+            labels:
+              owner: "?*"
