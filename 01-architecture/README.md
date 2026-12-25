@@ -16,9 +16,6 @@ flowchart TB
       subgraph CDE["payments — PCI in-scope, dedicated nodes"]
         Pay["transaction-api"]
       end
-      subgraph Conn["wallet — PCI connected"]
-        Wal["wallet-api"]
-      end
       subgraph Other["reporting — out of scope"]
         Rep["reporting"]
       end
@@ -28,7 +25,6 @@ flowchart TB
     Reg["Private registry"]
   end
   GW -->|TLS| Pay
-  Wal --> Pay
   Rep -. "denied" .-x Pay
   SM --> Pay
   Reg --> Cluster
